@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CommitCV — build a resume from your GitHub profile</title>
+<meta name="description" content="Enter a GitHub username and get a clean, ATS-friendly one-page resume. Everything runs in your browser. Free and open source.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CommitCV — build a resume from your GitHub profile">
+<meta property="og:description" content="Enter a GitHub username and get a clean, ATS-friendly one-page resume. Runs in your browser.">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="alternate icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1F3A5F" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1B2029" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme:light;
+    --bg:#F3F4F6; --surface:#fff; --line:#E1E4E8; --line-strong:#CBD1D9;
+    --text:#1A1F2B; --muted:#5B6472; --accent:#1F3A5F; --accent-soft:#E8EEF6; --accent-border:#CBD8E8;
+    --primary:#1F3A5F; --primary-hover:#17304F; --on-primary:#fff;
+    --warn:#8A5A00; --danger:#B3261E;
+    --canvas:#E9ECF0; --card-bg:#FAFBFC; --input-bg:#fff;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      color-scheme:dark;
+      --bg:#14181F; --surface:#1B2029; --line:#2A313C; --line-strong:#3A4352;
+      --text:#E6E9EE; --muted:#9AA4B2; --accent:#8DB4E8; --accent-soft:#1E2A3A; --accent-border:#33445C;
+      --primary:#4C7DBA; --primary-hover:#5C8CC8; --on-primary:#fff;
+      --warn:#E8B04A; --danger:#F08A84;
+      --canvas:#0F1217; --card-bg:#171C24; --input-bg:#14181F;
+    }
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{margin:0;font-family:'Inter',-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;font-size:14px;}
+  button{font-family:inherit;}
+  header{display:flex;align-items:center;justify-content:space-between;padding:10px 20px;background:var(--surface);border-bottom:1px solid var(--line);gap:10px;flex-wrap:wrap;flex-shrink:0;}
+  header .brand{font-size:17px;font-weight:600;color:var(--accent);letter-spacing:-0.2px;display:flex;align-items:center;gap:8px;}
+  header .brand .logo{width:26px;height:26px;}
+  header .brand span{color:var(--muted);font-weight:500;}
+  header .actions{display:flex;gap:8px;flex-wrap:wrap;}
+  button.primary{background:var(--primary);color:var(--on-primary);border:1px solid var(--primary);padding:8px 14px;border-radius:8px;font-weight:500;font-size:13px;cursor:pointer;}
+  button.primary:hover{background:var(--primary-hover);}
+  button.primary:disabled{opacity:0.6;cursor:default;}
+  button.ghost{background:var(--surface);border:1px solid var(--line-strong);color:var(--text);padding:7px 12px;border-radius:8px;font-size:13px;cursor:pointer;}
+  button.ghost:hover{border-color:var(--accent);color:var(--accent);}
+  button.ghost:disabled{opacity:0.5;cursor:default;}
+  button.ai{background:var(--accent-soft);border:1px solid var(--accent-border);color:var(--accent);padding:4px 10px;border-radius:6px;font-size:12px;cursor:pointer;white-space:nowrap;}
+  button.ai:hover{border-color:var(--accent);}
+  button.ai:disabled{opacity:0.55;cursor:default;}
+  .linkbtn{color:var(--accent);cursor:pointer;background:none;border:none;font:inherit;padding:0;text-decoration:underline;}
+
+  main{display:flex;flex:1;min-height:0;}
+  #form-panel{width:460px;flex-shrink:0;overflow-y:auto;padding:14px 18px 80px;background:var(--surface);border-right:1px solid var(--line);}
+  #preview-panel{flex:1;min-width:0;background:var(--canvas);display:flex;justify-content:center;overflow-y:auto;padding:24px 0;}
+  #preview{width:8.5in;min-height:11in;border:none;background:#fff;box-shadow:0 1px 4px rgba(20,30,50,0.18);flex-shrink:0;}
+  #preview-wrap{flex-shrink:0;}
+
+  label{display:block;font-size:12px;color:var(--muted);margin:12px 0 5px;font-weight:500;}
+  .label-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 6px;}
+  .label-row label{margin:0;}
+  input[type=text],input[type=email],input[type=tel],input[type=url],input[type=password],textarea,select{width:100%;background:var(--input-bg);border:1px solid var(--line-strong);color:var(--text);border-radius:8px;padding:9px 10px;font-family:inherit;font-size:13.5px;}
+  textarea{min-height:64px;line-height:1.5;resize:vertical;}
+  input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px;}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+  .section-sub{font-size:12.5px;color:var(--muted);margin:0 0 12px;line-height:1.5;}
+
+  .import-strip{border:1px solid var(--line);background:var(--accent-soft);border-radius:10px;padding:10px 12px;margin-bottom:10px;}
+  .strip-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .strip-note{flex:1;min-width:150px;font-size:12.5px;color:var(--muted);line-height:1.5;}
+  .gh-profile{display:flex;gap:10px;align-items:center;}
+  .gh-profile img{width:36px;height:36px;border-radius:50%;}
+  .gh-meta{font-size:12px;color:var(--muted);line-height:1.4;}
+  .gh-meta b{color:var(--text);}
+
+  .checks{border:1px solid var(--line);border-radius:10px;padding:11px 13px;background:var(--surface);font-size:12.5px;line-height:1.5;color:var(--muted);margin-bottom:6px;}
+  .checks b{color:var(--text);}
+  .checks ul{margin:6px 0 0;padding-left:18px;}
+  .checks li{margin-bottom:3px;color:var(--warn);}
+
+  details.sec{border-bottom:1px solid var(--line);}
+  details.sec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:13px 2px;}
+  details.sec>summary::-webkit-details-marker{display:none;}
+  .sec-title{font-size:14px;font-weight:600;}
+  .sec-sum{font-size:12px;color:var(--muted);margin-left:auto;text-align:right;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .sec-chev{color:var(--muted);font-size:16px;transition:transform .15s;}
+  details[open]>summary .sec-chev{transform:rotate(90deg);}
+  .sec-body{padding:0 2px 16px;}
+
+  .card{border:1px solid var(--line);border-radius:10px;padding:12px 12px 4px;margin-bottom:10px;background:var(--card-bg);}
+  .card-head{display:flex;justify-content:space-between;align-items:center;}
+  .card-head span{font-size:12px;color:var(--muted);}
+  .remove-btn{background:none;border:none;color:var(--danger);font-size:12px;cursor:pointer;padding:2px 4px;}
+  .add-btn{background:none;border:1px dashed var(--line-strong);color:var(--muted);border-radius:8px;padding:8px 10px;font-size:12.5px;width:100%;cursor:pointer;}
+  .add-btn:hover{border-color:var(--accent);color:var(--accent);}
+
+  .thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px;}
+  .thumb{border:1.5px solid var(--line);border-radius:10px;background:var(--surface);padding:6px;cursor:pointer;text-align:center;font-size:12px;color:var(--muted);}
+  .thumb.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);}
+  .mini{background:#fff;border:1px solid var(--line);height:66px;padding:6px;margin-bottom:5px;text-align:left;overflow:hidden;}
+  .mini i{display:block;height:3px;background:#D5D9DF;margin-bottom:3px;border-radius:1px;}
+  .mini i.h{height:5px;width:55%;background:#1F3A5F;margin-bottom:5px;}
+  .mini.classic i.h{background:#111;margin-left:auto;margin-right:auto;width:50%;}
+  .mini.compact i{height:2px;margin-bottom:2px;}
+  .mini.compact i.h{height:4px;margin-bottom:3px;}
+
+  .tabs{display:none;background:var(--surface);border-bottom:1px solid var(--line);}
+  .tabs button{flex:1;background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);padding:11px;font-size:13.5px;cursor:pointer;}
+  .tabs button.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:500;}
+
+  #landing{display:none;flex:1;align-items:center;justify-content:center;padding:32px 20px;overflow-y:auto;}
+  body.view-landing #landing{display:flex;}
+  body.view-landing header, body.view-landing .tabs, body.view-landing main{display:none;}
+  .land-card{width:100%;max-width:520px;text-align:center;}
+  .land-brand{font-size:16px;font-weight:600;color:var(--accent);margin-bottom:26px;display:flex;flex-direction:column;align-items:center;gap:10px;}
+  .land-brand .logo{width:52px;height:52px;}
+  .land-card h1{font-size:34px;line-height:1.15;font-weight:600;margin:0 0 12px;letter-spacing:-0.5px;}
+  .land-sub{color:var(--muted);font-size:15.5px;line-height:1.55;margin:0 0 24px;}
+  .land-row{display:flex;gap:8px;}
+  .land-row input{flex:1;font-size:15px;padding:12px 14px;border-radius:10px;}
+  .land-row button{padding:0 20px;font-size:14px;border-radius:10px;}
+  .land-status{min-height:20px;margin-top:12px;font-size:13px;color:var(--warn);line-height:1.5;}
+  .land-links{margin-top:12px;font-size:13px;color:var(--muted);}
+  details.adv{margin-top:22px;text-align:left;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--surface);}
+  details.adv summary{cursor:pointer;font-size:13px;color:var(--muted);}
+  .land-note{margin-top:22px;font-size:12px;color:var(--muted);line-height:1.6;}
+
+  @media (max-width:900px){
+    body.view-editor .tabs{display:flex;}
+    main{flex-direction:column;}
+    #form-panel{width:100%;flex:1;border-right:none;padding:12px 14px 80px;}
+    #preview-panel{display:none;flex:1;padding:8px;justify-content:flex-start;align-items:flex-start;}
+    body.show-preview #form-panel{display:none;}
+    body.show-preview #preview-panel{display:flex;}
+    header{padding:10px 14px;}
+    header .actions button{padding:7px 10px;font-size:12px;}
+  }
+  @media (max-width:520px){
+    .row2, .row3{grid-template-columns:1fr;}
+    .thumbs{grid-template-columns:repeat(2,1fr);}
+    .land-card h1{font-size:28px;}
+    .land-row{flex-direction:column;}
+    .land-row button{padding:12px 20px;}
+  }
+</style>
+</head>
+<body class="view-landing">
+
+<section id="landing">
+  <div class="land-card">
+    <div class="land-brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1F3A5F"/><path d="M19 11h18l9 9v31a3 3 0 0 1-3 3H19a3 3 0 0 1-3-3V14a3 3 0 0 1 3-3z" fill="#fff"/><path d="M37 11v6a3 3 0 0 0 3 3h6z" fill="#C9D6E8"/><rect x="22" y="25" width="16" height="3" rx="1.5" fill="#1F3A5F"/><rect x="22" y="31" width="20" height="3" rx="1.5" fill="#B8C4D4"/><line x1="21" y1="44" x2="43" y2="44" stroke="#1F3A5F" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="44" r="5" fill="#fff" stroke="#1F3A5F" stroke-width="3"/></svg><span>CommitCV</span></div>
+    <h1>Your GitHub, as a resume</h1>
+    <p class="land-sub">Enter a GitHub username. You get a clean one-page resume drafted from your public projects, which you can edit and save as a PDF.</p>
+    <div class="land-row">
+      <input type="text" id="gh-username" placeholder="GitHub username, e.g. octocat" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button class="primary" id="gh-analyze">Build my resume</button>
+    </div>
+    <div class="land-status" id="gh-status"></div>
+    <div class="land-links">No username handy? <button class="linkbtn" id="land-example">Try it with octocat</button> or <button class="linkbtn" id="land-skip">start from scratch</button></div>
+    <details class="adv">
+      <summary>Advanced options</summary>
+      <div style="padding-top:6px;">
+        <label>GitHub token (optional)</label>
+        <input type="password" id="gh-token" autocomplete="off" placeholder="Raises GitHub's rate limit">
+        <label>Anthropic API key (optional)</label>
+        <input type="password" id="ai-key" autocomplete="off" placeholder="For AI-written wording">
+        <div class="section-sub" style="margin:8px 0 0;">Both stay in this tab and are never saved. A GitHub token needs no permissions.</div>
+      </div>
+    </details>
+    <p class="land-note">Everything runs in your browser, and your resume stays on your device. Not affiliated with GitHub.</p>
+  </div>
+</section>
+
+<header>
+  <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1F3A5F"/><path d="M19 11h18l9 9v31a3 3 0 0 1-3 3H19a3 3 0 0 1-3-3V14a3 3 0 0 1 3-3z" fill="#fff"/><path d="M37 11v6a3 3 0 0 0 3 3h6z" fill="#C9D6E8"/><rect x="22" y="25" width="16" height="3" rx="1.5" fill="#1F3A5F"/><rect x="22" y="31" width="20" height="3" rx="1.5" fill="#B8C4D4"/><line x1="21" y1="44" x2="43" y2="44" stroke="#1F3A5F" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="44" r="5" fill="#fff" stroke="#1F3A5F" stroke-width="3"/></svg>Commit<span>CV</span></div>
+  <div class="actions">
+    <button class="ghost" id="printBtn">Print / Save as PDF</button>
+    <button class="primary" id="downloadBtn">Download resume (.html)</button>
+  </div>
+</header>
+<div class="tabs"><button id="tab-edit" class="on">Edit</button><button id="tab-preview">Preview</button></div>
+
+<main>
+  <div id="form-panel">
+
+    <div class="import-strip">
+      <div class="strip-row">
+        <div class="gh-profile" id="gh-profile" style="display:none;"></div>
+        <span class="strip-note" id="import-note">Import your projects from GitHub, or fill in the sections below by hand.</span>
+        <button class="ghost" id="reimportBtn">Import from GitHub</button>
+      </div>
+    </div>
+
+    <div id="checks" class="checks"></div>
+
+    <details class="sec" open>
+      <summary><span class="sec-title">Basics</span><span class="sec-sum" data-sum="basics"></span><span class="sec-chev">›</span></summary>
+      <div class="sec-body">
+        <label>Full name</label>
+        <input type="text" id="f-name" name="name" autocomplete="name" placeholder="e.g. Priya Sharma">
+        <label>Target title</label>
+        <input type="text" id="f-title" placeholder="e.g. Backend Engineer">
+        <div class="row2">
+          <div><label>Location</label><input type="text" id="f-location" name="location" autocomplete="address-level2" placeholder="e.g. Lucknow, India"></div>
+          <div><label>Phone</label><input type="tel" id="f-phone" name="tel" autocomplete="tel" placeholder="+91 ..."></div>
+        </div>
+        <label>Email</label>
+        <input type="email" id="f-email" name="email" autocomplete="email" placeholder="you@example.com">
+      </div>
+    </details>
+
+    <details class="sec" open>
+      <summary><span class="sec-title">Design</span><span class="sec-sum" data-sum="design"></span><span class="sec-chev">›</span></summary>
+      <div class="sec-body">
+        <div class="section-sub">All themes are single column with real text and standard headings, so applicant tracking systems read them correctly.</div>
+        <select id="d-theme" style="display:none;">
+          <option value="modern">Modern</option>
+          <option value="classic">Classic</option>
+          <option value="compact">Compact</option>
+          <option value="banner">Banner</option>
+        </select>
+        <div class="thumbs" id="thumbs">
+          <button type="button" class="thumb" data-theme="modern"><div class="mini"><i class="h"></i><i style="width:80%"></i><i class="h" style="margin-top:5px;width:30%"></i><i></i><i style="width:70%"></i></div>Modern</button>
+          <button type="button" class="thumb" data-theme="classic"><div class="mini classic"><i class="h"></i><i style="width:80%;margin-left:auto;margin-right:auto"></i><i class="h" style="margin-top:5px;width:30%;margin-left:0"></i><i></i><i style="width:70%"></i></div>Classic</button>
+          <button type="button" class="thumb" data-theme="compact"><div class="mini compact"><i class="h"></i><i style="width:80%"></i><i></i><i class="h" style="width:30%"></i><i></i><i style="width:70%"></i><i></i><i style="width:60%"></i></div>Compact</button>
+          <button type="button" class="thumb" data-theme="banner"><div class="mini"><i class="h" style="height:16px;width:100%;margin-bottom:6px"></i><i></i><i style="width:80%"></i><i class="h" style="height:3px;width:30%;margin-top:4px"></i><i></i></div>Banner</button>
+        </div>
+        <label id="d-band-row" style="display:none;align-items:center;gap:8px;margin:6px 0 10px;color:var(--text);"><input type="checkbox" id="d-band" checked> Colored header band (turn off to save ink)</label>
+        <div class="row2">
+          <div>
+            <label>Paper size</label>
+            <select id="d-paper">
+              <option value="letter">US Letter</option>
+              <option value="a4">A4</option>
+            </select>
+          </div>
+          <div>
+            <label>Accent color <span id="d-accent-note" style="color:var(--muted);font-weight:400;"></span></label>
+            <div id="d-swatches" style="display:flex;gap:10px;padding-top:6px;"></div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <details class="sec" open>
+      <summary><span class="sec-title">Summary</span><span class="sec-sum" data-sum="summary"></span><span class="sec-chev">›</span></summary>
+      <div class="sec-body">
+        <div class="label-row"><span class="section-sub" style="margin:0;">2 to 4 sentences. Edit freely.</span><button class="ai" id="ai-summary">Regenerate with AI</button></div>
+        <textarea id="f-summary" placeholder="Import a GitHub profile, or write your own summary here."></textarea>
+      </div>
+    </details>
+
+    <details class="sec">
+      <summary><span class="sec-title">Skills</span><span class="sec-sum" data-sum="skills"></span><span class="sec-chev">›</span></summary>
+      <div class="sec-body">
+        <div class="section-sub">Comma-separated. Filled from your most-used languages after an import.</div>
+        <textarea id="f-skills" placeholder="Python, React, PostgreSQL, AWS"></textarea>
+      </div>
+    </details>
+
+    <details class="sec" open>
+      <summary><span class="sec-title">Projects</span><span class="sec-sum" data-sum="projects"></span><span class="sec-chev">›</span></summary>
+      <div class="sec-body">
+        <div class="section-sub">Filled from your top GitHub repos. Hide, reorder, edit, or add your own.</div>
+        <div id="projects-list"></div>
+        <button class="add-btn" id="addProject">+ Add project</button>
+      </div>
+    </details>
+
+    <details class="sec">
+      <summary><span class="sec-title">Experience</span><span class="sec-sum" data-sum="experience"></span><span class="sec-chev">›</span></summary>
+      <div class="sec-body">
+        <div class="section-sub">GitHub can't tell us this part. Add your work history.</div>
+        <div id="experience-list"></div>
+        <button class="add-btn" id="addExperience">+ Add role</button>
+      </div>
+    </details>
+
+    <details class="sec">
+      <summary><span class="sec-title">Education</span><span class="sec-sum" data-sum="education"></span><span class="sec-chev">›</span></summary>
+      <div class="sec-body">
+        <div id="education-list"></div>
+        <button class="add-btn" id="addEducation">+ Add education</button>
+      </div>
+    </details>
+
+    <details class="sec">
+      <summary><span class="sec-title">Links</span><span class="sec-sum" data-sum="links"></span><span class="sec-chev">›</span></summary>
+      <div class="sec-body">
+        <div id="links-list"></div>
+        <button class="add-btn" id="addLink">+ Add link</button>
+      </div>
+    </details>
+
+    <details class="sec">
+      <summary><span class="sec-title">Photo</span><span class="sec-sum" data-sum="photo"></span><span class="sec-chev">›</span></summary>
+      <div class="sec-body">
+        <div class="section-sub">Off by default. Many employers, especially in the US and UK, prefer resumes without a photo. It is common in India and parts of Europe.</div>
+        <label style="display:flex;gap:8px;align-items:center;margin:0 0 10px;color:var(--text);"><input type="checkbox" id="photo-on"> Show photo on resume</label>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <img id="photo-thumb" alt="" style="width:52px;height:52px;border-radius:8px;object-fit:cover;background:var(--bg);border:1px solid var(--line);display:none;">
+          <button class="ghost" id="photo-gh" disabled>Use GitHub photo</button>
+          <button class="ghost" id="photo-upload">Upload photo</button>
+          <button class="ghost" id="photo-remove">Remove</button>
+          <input type="file" id="photo-file" accept="image/*" style="display:none;">
+        </div>
+      </div>
+    </details>
+
+    <details class="sec">
+      <summary><span class="sec-title">Your data</span><span class="sec-sum">Saved in this browser</span><span class="sec-chev">›</span></summary>
+      <div class="sec-body">
+        <div class="section-sub">Everything is saved automatically on this device. Back it up to a file, restore it, or start over.</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="ghost js-save">Save data</button>
+          <button class="ghost js-load">Load data</button>
+          <button class="ghost js-reset">Reset</button>
+          <input type="file" id="loadDataFile" accept="application/json,.json" style="display:none;">
+        </div>
+      </div>
+    </details>
+
+  </div>
+
+  <div id="preview-panel">
+    <div id="preview-wrap"><iframe id="preview" title="Resume preview"></iframe></div>
+  </div>
+</main>
+
+<script>
+// Optional: URL of your deployed caching proxy (see worker/ and the README).
+// Leave '' to call GitHub's API directly from the browser.
+const GITHUB_PROXY = '';
+const GH_CACHE_MIN = 30; // minutes to reuse a fetched profile instead of calling GitHub again
+
+const state = {
+  name:'', title:'', location:'', email:'', phone:'',
+  summary:'',
+  skills:'',
+  theme:'modern', paper:'letter', accent:'#2f5233', bannerFill:true,
+  githubData:null, photo:'', photoOn:false, ghAvatar:'',
+  projects:[],
+  experience:[{role:'', company:'', start:'', end:'', bullets:''}],
+  education:[{degree:'', institution:'', year:''}],
+  links:[{label:'GitHub', url:''}]
+};
+
+function el(tag, cls, html){
+  const e = document.createElement(tag);
+  if(cls) e.className = cls;
+  if(html!==undefined) e.innerHTML = html;
+  return e;
+}
+function escHtml(s){ return (s||'').replace(/[&<>]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+function escAttr(s){ return (s||'').replace(/"/g,'&quot;'); }
+
+// ---------- AI HELPER ----------
+function extractJson(text){
+  const cleaned = text.replace(/```json/gi,'').replace(/```/g,'').trim();
+  try{ return JSON.parse(cleaned); }catch(e){}
+  const start = cleaned.indexOf('{');
+  const end = cleaned.lastIndexOf('}');
+  if(start !== -1 && end !== -1 && end > start){
+    try{ return JSON.parse(cleaned.slice(start, end+1)); }catch(e){}
+  }
+  throw new Error('AI response was not valid JSON: ' + cleaned.slice(0,180));
+}
+
+function getApiKey(){ return (document.getElementById('ai-key').value || '').trim(); }
+
+async function callClaude(prompt, {jsonMode=false}={}){
+  const key = getApiKey();
+  if(!key) throw new Error('Paste your Anthropic API key in the GitHub box at the top to use AI features.');
+  const body = { model:'claude-sonnet-5-5', max_tokens:1400, messages:[{role:'user', content:prompt}] };
+  if(jsonMode){ body.system = 'You output ONLY valid JSON. No markdown code fences, no commentary, no explanation before or after.'; }
+  let res;
+  try{
+    res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'x-api-key': key,
+        'anthropic-version':'2023-06-01',
+        'anthropic-dangerous-direct-browser-access':'true'
+      },
+      body: JSON.stringify(body)
+    });
+  }catch(networkErr){
+    throw new Error('Could not reach the Anthropic API. Check your internet connection.');
+  }
+  let data;
+  try{ data = await res.json(); }
+  catch(parseErr){ throw new Error('Got a non-JSON response from the API (status ' + res.status + ').'); }
+  if(!res.ok){
+    const apiMsg = (data && data.error && data.error.message) ? data.error.message : JSON.stringify(data).slice(0,200);
+    throw new Error('API error (' + res.status + '): ' + apiMsg);
+  }
+  const text = (data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n');
+  if(!text.trim()) throw new Error('Empty response from the API.');
+  return jsonMode ? extractJson(text) : text.trim();
+}
+
+// Basic draft built purely from GitHub data (used when no API key is given)
+function fallbackDraft(gh){
+  const p = gh.profile;
+  const langs = gh.topLanguages.slice(0,3);
+  const title = langs.length ? langs[0] + ' Developer' : 'Software Developer';
+  const names = gh.topRepos.slice(0,3).map(r=>r.name);
+  let summary = (p.bio ? p.bio.replace(/\s+$/,'') + (/[.!?]$/.test(p.bio.trim()) ? ' ' : '. ') : '');
+  summary += `Developer with ${gh.totalRepos} public repositories on GitHub` + (langs.length ? `, working mainly in ${langs.join(', ')}` : '') + '.';
+  if(names.length) summary += ` Projects include ${names.join(', ')}.`;
+  const topicSet = [];
+  gh.topRepos.forEach(r=>(r.topics||[]).forEach(t=>{ if(!topicSet.includes(t)) topicSet.push(t); }));
+  const skills = gh.topLanguages.concat(topicSet).slice(0,14).join(', ');
+  const projects = gh.topRepos.map(r=>({
+    name:r.name,
+    description: r.description || (r.language ? `${r.language} project.` : 'Open-source project.'),
+    tech: [r.language].concat(r.topics||[]).filter(Boolean).join(', ')
+  }));
+  return {title, summary, skills, projects};
+}
+
+// ---------- GITHUB ANALYSIS ----------
+const GH_DIRECT = 'https://api.github.com';
+
+async function ghGet(path){
+  const token = (document.getElementById('gh-token').value || '').trim();
+  const bases = GITHUB_PROXY ? [GITHUB_PROXY.replace(/\/$/, ''), GH_DIRECT] : [GH_DIRECT];
+  let res = null;
+  for(const base of bases){
+    try{
+      const direct = base === GH_DIRECT;
+      const r = await fetch(base + path, (direct && token) ? {headers:{Authorization:'Bearer ' + token}} : undefined);
+      // if the proxy is rate limited or failing, fall through to a direct call
+      if(!direct && (r.status === 403 || r.status === 429 || r.status >= 500)) continue;
+      res = r; break;
+    }catch(e){ /* try the next base */ }
+  }
+  if(!res) throw new Error("Couldn't reach GitHub. Check your internet connection (or turn off a blocking extension) and try again.");
+  if(res.status === 404) throw new Error('No GitHub user found with that username.');
+  if(res.status === 401) throw new Error('GitHub rejected that token. Check it, or clear the token box.');
+  if(res.status === 403 || res.status === 429){
+    let when = '';
+    const reset = Number(res.headers.get('x-ratelimit-reset'));
+    if(reset) when = ' It resets around ' + new Date(reset*1000).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) + '.';
+    throw new Error("GitHub's request limit for this network has been reached." + when + " Adding a free GitHub token in the box above raises the limit a lot.");
+  }
+  if(!res.ok) throw new Error('GitHub API error (status ' + res.status + ').');
+  return res.json();
+}
+
+function normalizeUsername(raw){
+  return (raw || '').trim().replace(/^https?:\/\/(www\.)?github\.com\//i, '').replace(/^@/, '').split(/[\/?#]/)[0];
+}
+
+async function fetchGithub(username){
+  if(!/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/.test(username)) throw new Error('That does not look like a valid GitHub username.');
+  const cacheKey = 'commitcv-gh:' + username.toLowerCase();
+  try{
+    const c = JSON.parse(localStorage.getItem(cacheKey));
+    if(c && Date.now() - c.t < GH_CACHE_MIN*60000) return buildGithub(c.user, c.repos);
+  }catch(e){}
+  const enc = encodeURIComponent(username);
+  const user = await ghGet('/users/' + enc);
+  const allRepos = await ghGet('/users/' + enc + '/repos?per_page=100&sort=updated');
+  try{
+    const slim = (Array.isArray(allRepos) ? allRepos : []).map(r=>({name:r.name, description:r.description, language:r.language, stargazers_count:r.stargazers_count, forks_count:r.forks_count, html_url:r.html_url, topics:r.topics, fork:r.fork}));
+    localStorage.setItem(cacheKey, JSON.stringify({t:Date.now(), user:{login:user.login, name:user.name, bio:user.bio, company:user.company, location:user.location, blog:user.blog, email:user.email, avatar_url:user.avatar_url, html_url:user.html_url, followers:user.followers, public_repos:user.public_repos}, repos:slim}));
+  }catch(e){}
+  return buildGithub(user, allRepos);
+}
+
+function buildGithub(user, allRepos){
+  const repos = Array.isArray(allRepos) ? allRepos.filter(r=>!r.fork) : [];
+
+  const langWeight = {};
+  repos.forEach(r=>{
+    if(r.language) langWeight[r.language] = (langWeight[r.language]||0) + 1 + r.stargazers_count;
+  });
+  const topLanguages = Object.entries(langWeight).sort((a,b)=>b[1]-a[1]).map(e=>e[0]).slice(0,10);
+
+  const scored = repos.map(r=>({
+    name:r.name, description:r.description||'', language:r.language||'',
+    stars:r.stargazers_count, forks:r.forks_count, url:r.html_url, topics:r.topics||[]
+  })).sort((a,b)=>(b.stars*3+b.forks) - (a.stars*3+a.forks));
+
+  const topRepos = scored.slice(0,8);
+  return { profile:user, topLanguages, topRepos, totalRepos:repos.length };
+}
+
+document.getElementById('gh-analyze').onclick = async ()=>{
+  const username = normalizeUsername(document.getElementById('gh-username').value);
+  const status = document.getElementById('gh-status');
+  const btn = document.getElementById('gh-analyze');
+  if(!username){ status.textContent = 'Enter a GitHub username first.'; return; }
+  btn.disabled = true; btn.textContent = 'Fetching…'; status.textContent = 'Reading public repos…';
+  try{
+    const gh = await fetchGithub(username);
+    state.githubData = gh;
+    const p = gh.profile;
+    state.ghAvatar = p.avatar_url || ''; updatePhotoUI();
+
+    document.getElementById('gh-profile').style.display = 'flex';
+    document.getElementById('gh-profile').innerHTML = `
+      <img src="${escAttr(p.avatar_url)}" alt="">
+      <div class="gh-meta"><b>${escHtml(p.name||p.login)}</b><br>${gh.totalRepos} public repos · ${p.followers} followers</div>
+    `;
+
+    state.name = p.name || state.name;
+    state.location = p.location || state.location;
+    if(p.email) state.email = p.email;
+    state.links = [{label:'GitHub', url:p.html_url}];
+    if(p.blog) state.links.push({label:'Website', url: /^https?:\/\//.test(p.blog) ? p.blog : 'https://'+p.blog});
+
+    status.textContent = 'Drafting summary, skills, and project descriptions with AI…';
+
+    const prompt = `You are drafting resume content from real GitHub data. Using ONLY the data below, return JSON with this exact shape:
+{
+  "title": string (a plausible professional title inferred from the languages/projects, e.g. "Backend Engineer" or "Full-Stack Developer" — do not invent job history, companies, or years of experience),
+  "summary": string (3-4 sentence third-person-omitted resume summary in plain, confident language, based only on the data given — no invented metrics or claims),
+  "skills": string (comma-separated list of 8-14 skills/technologies drawn from the languages and topics given, most relevant first),
+  "projects": [ { "name": string (must exactly match one of the repo names given), "description": string (1-2 sentence polished resume bullet describing what it does and the tech used, based only on the given description/topics/language — do not invent features or results), "tech": string (comma-separated languages/topics for that repo) } ]
+}
+Include every repository listed below, in the same order, as one project each.
+
+GITHUB PROFILE:
+name: ${p.name||'(none)'}
+bio: ${p.bio||'(none)'}
+company: ${p.company||'(none)'}
+location: ${p.location||'(none)'}
+public_repos: ${p.public_repos}
+followers: ${p.followers}
+
+TOP LANGUAGES (by usage weight): ${gh.topLanguages.join(', ')||'(none detected)'}
+
+REPOSITORIES:
+${gh.topRepos.map(r=>`- ${r.name} | lang: ${r.language||'n/a'} | stars: ${r.stars} | topics: ${(r.topics||[]).join(',')||'none'} | description: ${r.description||'(no description)'}`).join('\n')}`;
+
+    let parsed, aiNote = '';
+    if(getApiKey()){
+      try{ parsed = await callClaude(prompt, {jsonMode:true}); }
+      catch(err){ console.error(err); aiNote = ' (AI step failed: ' + err.message + ' — used a basic automatic draft instead.)'; parsed = fallbackDraft(gh); }
+    }else{
+      aiNote = ' Add an Anthropic API key above if you want AI-written wording.';
+      parsed = fallbackDraft(gh);
+    }
+
+    state.title = parsed.title || state.title;
+    state.summary = parsed.summary || state.summary;
+    state.skills = parsed.skills || state.skills;
+
+    const repoByName = {};
+    gh.topRepos.forEach(r=>{ repoByName[r.name] = r; });
+    if(Array.isArray(parsed.projects) && parsed.projects.length){
+      state.projects = parsed.projects.map((pr,idx)=>{
+        const match = repoByName[pr.name];
+        return {
+          title: pr.name,
+          description: pr.description || (match ? match.description : ''),
+          tech: pr.tech || (match ? match.language : ''),
+          link: match ? match.url : '',
+          stars: match ? match.stars : 0,
+          show: idx < 4
+        };
+      });
+    }
+
+    syncFormFromState();
+    status.textContent = 'Done.';
+    document.getElementById('import-note').textContent = 'Imported from GitHub. Review the draft, then add your experience and education.' + aiNote;
+    setView('editor');
+  }catch(err){
+    console.error(err);
+    status.textContent = 'Analysis failed: ' + err.message;
+  }finally{
+    btn.disabled = false; btn.textContent = 'Build my resume';
+  }
+};
+
+function syncFormFromState(){
+  document.getElementById('f-name').value = state.name;
+  document.getElementById('f-title').value = state.title;
+  document.getElementById('f-location').value = state.location;
+  document.getElementById('f-email').value = state.email;
+  document.getElementById('f-phone').value = state.phone;
+  document.getElementById('f-summary').value = state.summary;
+  document.getElementById('f-skills').value = state.skills;
+  document.getElementById('d-theme').value = state.theme;
+  document.getElementById('d-paper').value = state.paper;
+  document.getElementById('d-band').checked = state.bannerFill !== false;
+  renderProjects(); renderExperience(); renderEducation(); renderLinks();
+  renderSwatches(); applyPaperToPreview(); updatePhotoUI(); showGhProfile();
+  schedule();
+}
+
+// ---------- DESIGN ----------
+const ACCENTS = [
+  {n:'Forest', c:'#2f5233'}, {n:'Navy', c:'#1f3a5f'}, {n:'Maroon', c:'#7a2430'},
+  {n:'Slate', c:'#44505e'}, {n:'Black', c:'#111111'}
+];
+function renderSwatches(){
+  const wrap = document.getElementById('d-swatches');
+  wrap.innerHTML = '';
+  const locked = state.theme === 'classic';
+  document.getElementById('d-accent-note').textContent = locked ? '(Classic is always black)' : '';
+  ACCENTS.forEach(a=>{
+    const b = document.createElement('button');
+    b.type = 'button'; b.title = a.n;
+    const on = state.accent === a.c;
+    b.style.cssText = 'width:26px;height:26px;border-radius:50%;cursor:pointer;background:' + a.c + ';border:2px solid ' + (on ? 'var(--text)' : 'var(--line-strong)') + ';opacity:' + (locked ? '0.35' : '1') + ';';
+    b.onclick = ()=>{ state.accent = a.c; renderSwatches(); schedule(); };
+    wrap.appendChild(b);
+  });
+  updateThemeThumbs();
+}
+function fitPreview(){
+  const f = document.getElementById('preview'), wrap = document.getElementById('preview-wrap'), panel = document.getElementById('preview-panel');
+  if(window.innerWidth > 900){
+    f.style.transform = ''; f.style.transformOrigin = ''; f.style.height = ''; wrap.style.width = ''; wrap.style.height = '';
+    return;
+  }
+  if(!panel.clientWidth) return; // preview tab is hidden
+  const pxW = (state.paper === 'a4' ? 210/25.4 : 8.5) * 96;
+  const pxH = (state.paper === 'a4' ? 297/25.4 : 11) * 96;
+  let h = pxH;
+  try{ h = Math.max(pxH, f.contentDocument.documentElement.scrollHeight); }catch(e){}
+  const sc = Math.min(1, (panel.clientWidth - 16) / pxW);
+  f.style.width = pxW + 'px'; f.style.minHeight = '0'; f.style.height = h + 'px';
+  f.style.transformOrigin = '0 0'; f.style.transform = 'scale(' + sc + ')';
+  wrap.style.width = (pxW*sc) + 'px'; wrap.style.height = (h*sc) + 'px';
+}
+function setTab(name){
+  document.body.classList.toggle('show-preview', name === 'preview');
+  document.getElementById('tab-edit').classList.toggle('on', name !== 'preview');
+  document.getElementById('tab-preview').classList.toggle('on', name === 'preview');
+  if(name === 'preview') fitPreview();
+}
+document.getElementById('tab-edit').onclick = ()=>setTab('edit');
+document.getElementById('tab-preview').onclick = ()=>setTab('preview');
+window.addEventListener('resize', ()=>{ applyPaperToPreview(); fitPreview(); });
+function applyPaperToPreview(){
+  const f = document.getElementById('preview');
+  if(window.innerWidth > 900){
+    f.style.width = state.paper === 'a4' ? '210mm' : '8.5in';
+    f.style.minHeight = state.paper === 'a4' ? '297mm' : '11in';
+  }
+}
+document.getElementById('d-theme').onchange = e=>{ state.theme = e.target.value; renderSwatches(); schedule(); };
+document.getElementById('d-paper').onchange = e=>{ state.paper = e.target.value; applyPaperToPreview(); schedule(); };
+
+// ---------- PHOTO ----------
+function updatePhotoUI(){
+  const t = document.getElementById('photo-thumb');
+  if(state.photo){ t.src = state.photo; t.style.display = 'block'; } else { t.style.display = 'none'; }
+  document.getElementById('photo-on').checked = state.photoOn;
+  document.getElementById('photo-gh').disabled = !state.ghAvatar;
+}
+function resizeToDataUrl(blob){
+  return new Promise((resolve, reject)=>{
+    const img = new Image();
+    const u = URL.createObjectURL(blob);
+    img.onload = ()=>{
+      const max = 400, sc = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width*sc); c.height = Math.round(img.height*sc);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u);
+      resolve(c.toDataURL('image/jpeg', 0.88));
+    };
+    img.onerror = ()=>{ URL.revokeObjectURL(u); reject(new Error('Could not read that image.')); };
+    img.src = u;
+  });
+}
+document.getElementById('photo-on').onchange = e=>{ state.photoOn = e.target.checked && !!state.photo; updatePhotoUI(); schedule(); };
+document.getElementById('photo-upload').onclick = ()=>document.getElementById('photo-file').click();
+document.getElementById('photo-file').onchange = async e=>{
+  const f = e.target.files[0]; e.target.value = '';
+  if(!f) return;
+  try{ state.photo = await resizeToDataUrl(f); state.photoOn = true; updatePhotoUI(); schedule(); }
+  catch(err){ alert(err.message); }
+};
+document.getElementById('photo-gh').onclick = async ()=>{
+  const btn = document.getElementById('photo-gh');
+  if(!state.ghAvatar) return;
+  btn.disabled = true; btn.textContent = 'Loading…';
+  try{
+    const url = state.ghAvatar + (state.ghAvatar.includes('?') ? '&' : '?') + 's=400';
+    const res = await fetch(url);
+    if(!res.ok) throw new Error('bad status');
+    state.photo = await resizeToDataUrl(await res.blob());
+  }catch(err){
+    state.photo = state.ghAvatar; // fall back to linking the image directly
+  }
+  state.photoOn = true;
+  btn.textContent = 'Use GitHub photo';
+  updatePhotoUI(); schedule();
+};
+document.getElementById('photo-remove').onclick = ()=>{ state.photo = ''; state.photoOn = false; updatePhotoUI(); schedule(); };
+
+// ---------- AI: REGENERATE SUMMARY ----------
+document.getElementById('ai-summary').onclick = async ()=>{
+  const btn = document.getElementById('ai-summary');
+  const ta = document.getElementById('f-summary');
+  btn.disabled = true; btn.textContent = 'Thinking…';
+  try{
+    let prompt;
+    if(state.githubData){
+      const p = state.githubData.profile;
+      prompt = `Write a polished 3-4 sentence resume summary in plain, confident language, no buzzwords. Base it only on this data — don't invent facts. Name: ${state.name||'(unspecified)'}. Target title: ${state.title||'(unspecified)'}. GitHub bio: ${p.bio||'(none)'}. Top languages: ${state.githubData.topLanguages.join(', ')}. Current draft to improve on: """${ta.value.trim()}"""`;
+    }else{
+      if(!ta.value.trim()){ ta.placeholder = 'Write a rough note first, then click Regenerate.'; btn.disabled=false; btn.textContent='Regenerate with AI'; return; }
+      prompt = `Rewrite this into a polished 3-4 sentence resume summary. Plain, confident language, no buzzwords. Name: ${state.name||'(unspecified)'}. Title: ${state.title||'(unspecified)'}. Rough notes: """${ta.value.trim()}"""`;
+    }
+    const result = await callClaude(prompt);
+    state.summary = result; ta.value = result; schedule();
+  }catch(err){
+    console.error(err);
+    alert('AI request failed: ' + err.message);
+  }finally{
+    btn.disabled = false; btn.textContent = 'Regenerate with AI';
+  }
+};
+
+// ---------- PROJECTS ----------
+function renderProjects(){
+  const wrap = document.getElementById('projects-list');
+  wrap.innerHTML = '';
+  state.projects.forEach((p,i)=>{
+    const card = el('div','card');
+    const starBadge = p.stars ? ` · ★ ${p.stars}` : '';
+    card.innerHTML = `
+      <div class="card-head"><span>Project ${i+1}${starBadge}</span><span><label style="display:inline-flex;gap:5px;align-items:center;margin:0 8px 0 0;"><input type="checkbox" class="p-show" ${p.show !== false ? 'checked' : ''}> Show</label><button class="remove-btn p-up" style="color:var(--muted);" title="Move up">↑</button><button class="remove-btn p-down" style="color:var(--muted);" title="Move down">↓</button><button class="remove-btn p-del" title="Delete">✕</button></span></div>
+      <label>Title</label>
+      <input type="text" class="p-title" value="${escAttr(p.title)}">
+      <div class="label-row"><label>Description</label><button class="ai p-improve">Improve</button></div>
+      <textarea class="p-desc">${escHtml(p.description)}</textarea>
+      <div class="row2">
+        <div><label>Tech</label><input type="text" class="p-tech" value="${escAttr(p.tech)}"></div>
+        <div><label>Link</label><input type="url" class="p-link" value="${escAttr(p.link)}"></div>
+      </div>
+    `;
+    card.querySelector('.p-del').onclick = ()=>{ state.projects.splice(i,1); renderProjects(); schedule(); };
+    card.querySelector('.p-show').onchange = e=>{ state.projects[i].show = e.target.checked; schedule(); };
+    card.querySelector('.p-up').onclick = ()=>{ if(i>0){ const t = state.projects[i-1]; state.projects[i-1] = state.projects[i]; state.projects[i] = t; renderProjects(); schedule(); } };
+    card.querySelector('.p-down').onclick = ()=>{ if(i<state.projects.length-1){ const t = state.projects[i+1]; state.projects[i+1] = state.projects[i]; state.projects[i] = t; renderProjects(); schedule(); } };
+    card.querySelector('.p-title').oninput = e=>{ state.projects[i].title = e.target.value; schedule(); };
+    card.querySelector('.p-desc').oninput = e=>{ state.projects[i].description = e.target.value; schedule(); };
+    card.querySelector('.p-tech').oninput = e=>{ state.projects[i].tech = e.target.value; schedule(); };
+    card.querySelector('.p-link').oninput = e=>{ state.projects[i].link = e.target.value; schedule(); };
+    card.querySelector('.p-improve').onclick = async (e)=>{
+      const btn = e.target;
+      const ta = card.querySelector('.p-desc');
+      const titleVal = card.querySelector('.p-title').value.trim();
+      if(!titleVal){ alert('Add a title first.'); return; }
+      btn.disabled = true; btn.textContent = 'Thinking…';
+      try{
+        const prompt = `Write a polished 1-2 sentence resume bullet for this project. Plain, specific, confident — no buzzwords. Project: "${titleVal}". Tech: ${card.querySelector('.p-tech').value.trim()}. Current notes: """${ta.value.trim()}"""`;
+        const result = await callClaude(prompt);
+        state.projects[i].description = result; ta.value = result; schedule();
+      }catch(err){
+        console.error(err); alert('AI request failed: ' + err.message);
+      }finally{ btn.disabled = false; btn.textContent = 'Improve'; }
+    };
+    wrap.appendChild(card);
+  });
+}
+document.getElementById('addProject').onclick = ()=>{ state.projects.push({title:'',description:'',tech:'',link:'',stars:0,show:true}); renderProjects(); };
+
+// ---------- EXPERIENCE ----------
+function renderExperience(){
+  const wrap = document.getElementById('experience-list');
+  wrap.innerHTML = '';
+  state.experience.forEach((x,i)=>{
+    const card = el('div','card');
+    card.innerHTML = `
+      <div class="card-head"><span>Role ${i+1}</span><button class="remove-btn">✕</button></div>
+      <div class="row2">
+        <div><label>Role</label><input type="text" class="x-role" value="${escAttr(x.role)}" placeholder="e.g. Software Engineer"></div>
+        <div><label>Company</label><input type="text" class="x-company" value="${escAttr(x.company)}" placeholder="e.g. Acme Corp"></div>
+      </div>
+      <div class="row2">
+        <div><label>Start</label><input type="text" class="x-start" value="${escAttr(x.start)}" placeholder="Jan 2023"></div>
+        <div><label>End</label><input type="text" class="x-end" value="${escAttr(x.end)}" placeholder="Present"></div>
+      </div>
+      <label>Highlights (one per line)</label>
+      <textarea class="x-bullets" placeholder="Led migration of...&#10;Reduced latency by...">${escHtml(x.bullets)}</textarea>
+    `;
+    card.querySelector('.remove-btn').onclick = ()=>{ state.experience.splice(i,1); renderExperience(); schedule(); };
+    card.querySelector('.x-role').oninput = e=>{ state.experience[i].role = e.target.value; schedule(); };
+    card.querySelector('.x-company').oninput = e=>{ state.experience[i].company = e.target.value; schedule(); };
+    card.querySelector('.x-start').oninput = e=>{ state.experience[i].start = e.target.value; schedule(); };
+    card.querySelector('.x-end').oninput = e=>{ state.experience[i].end = e.target.value; schedule(); };
+    card.querySelector('.x-bullets').oninput = e=>{ state.experience[i].bullets = e.target.value; schedule(); };
+    wrap.appendChild(card);
+  });
+}
+document.getElementById('addExperience').onclick = ()=>{ state.experience.push({role:'',company:'',start:'',end:'',bullets:''}); renderExperience(); };
+
+// ---------- EDUCATION ----------
+function renderEducation(){
+  const wrap = document.getElementById('education-list');
+  wrap.innerHTML = '';
+  state.education.forEach((q,i)=>{
+    const card = el('div','card');
+    card.innerHTML = `
+      <div class="card-head"><span>Education ${i+1}</span><button class="remove-btn">✕</button></div>
+      <label>Degree</label>
+      <input type="text" class="q-degree" value="${escAttr(q.degree)}" placeholder="e.g. B.Tech in Computer Science">
+      <div class="row2">
+        <div><label>Institution</label><input type="text" class="q-org" value="${escAttr(q.institution)}" placeholder="e.g. IIT Kanpur"></div>
+        <div><label>Year</label><input type="text" class="q-year" value="${escAttr(q.year)}" placeholder="2024"></div>
+      </div>
+    `;
+    card.querySelector('.remove-btn').onclick = ()=>{ state.education.splice(i,1); renderEducation(); schedule(); };
+    card.querySelector('.q-degree').oninput = e=>{ state.education[i].degree = e.target.value; schedule(); };
+    card.querySelector('.q-org').oninput = e=>{ state.education[i].institution = e.target.value; schedule(); };
+    card.querySelector('.q-year').oninput = e=>{ state.education[i].year = e.target.value; schedule(); };
+    wrap.appendChild(card);
+  });
+}
+document.getElementById('addEducation').onclick = ()=>{ state.education.push({degree:'',institution:'',year:''}); renderEducation(); };
+
+// ---------- LINKS ----------
+function renderLinks(){
+  const wrap = document.getElementById('links-list');
+  wrap.innerHTML = '';
+  state.links.forEach((link,i)=>{
+    const row = el('div','card');
+    row.innerHTML = `
+      <div class="card-head"><span>Link ${i+1}</span><button class="remove-btn">✕</button></div>
+      <div class="row2">
+        <div><label>Label</label><input type="text" class="l-label" value="${escAttr(link.label)}" placeholder="LinkedIn"></div>
+        <div><label>URL</label><input type="url" class="l-url" value="${escAttr(link.url)}" placeholder="https://..."></div>
+      </div>
+    `;
+    row.querySelector('.remove-btn').onclick = ()=>{ state.links.splice(i,1); renderLinks(); schedule(); };
+    row.querySelector('.l-label').oninput = e=>{ state.links[i].label = e.target.value; schedule(); };
+    row.querySelector('.l-url').oninput = e=>{ state.links[i].url = e.target.value; schedule(); };
+    wrap.appendChild(row);
+  });
+}
+document.getElementById('addLink').onclick = ()=>{ state.links.push({label:'', url:''}); renderLinks(); };
+
+['name','title','location','email','phone','summary','skills'].forEach(key=>{
+  document.getElementById('f-'+key).oninput = e=>{ state[key] = e.target.value; schedule(); };
+});
+
+// ---------- BUILD RESUME DOCUMENT ----------
+function safeUrl(u){
+  u = (u || '').trim();
+  if(!u) return '';
+  if(/^(https?:\/\/|mailto:)/i.test(u)) return u;
+  if(/^[a-z][a-z0-9+.-]*:/i.test(u)) return '';        // any other scheme (javascript:, data:, ...)
+  if(/^[^\s\/]+\.[^\s\/]+/.test(u)) return 'https://' + u; // looks like a domain
+  return '';
+}
+function safeImg(u){
+  u = (u || '').trim();
+  if(/^data:image\/(png|jpe?g|webp|gif);base64,/i.test(u)) return u;
+  return /^https:\/\//i.test(u) ? u : '';
+}
+
+function themeCssFor(theme, fill){
+  if(theme === 'banner'){
+    if(fill === false){
+      return `.head{padding:0 0 12px;border-bottom:3px solid var(--accent);margin-bottom:18px;}
+h1{color:var(--accent);font-size:26px;}
+.role{color:var(--ink);}
+.contact-line{margin-bottom:0;}`;
+    }
+    return `.head{background:var(--accent);color:#fff;padding:16px 20px;border-radius:6px;margin-bottom:18px;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+h1{color:#fff;font-size:25px;}
+.role{color:#E6ECF4;margin-bottom:6px;}
+.contact-line, .contact-line a{color:#fff;margin-bottom:0;}
+.photo{border-radius:8px;}`;
+  }
+  if(theme === 'classic'){
+    return `body{font-family:Georgia,'Times New Roman',Times,serif;}
+h1{font-size:28px;text-align:center;letter-spacing:0.5px;}
+.head-text{text-align:center;}
+.role{color:#111;font-weight:400;font-style:italic;}
+.contact-line, .contact-line a{color:#333;}
+section h2{color:#111;border-bottom:1px solid #111;letter-spacing:1px;}
+.proj-link, .no-print button{color:#fff;}
+.proj-link{color:#111;}
+.xp-dates, .edu-year, .edu-org, .proj-tech{color:#333;}`;
+  }
+  if(theme === 'compact'){
+    return `body{font-size:12px;line-height:1.38;}
+.page{padding:0.5in 0.6in;}
+section{margin-bottom:13px;}
+h1{font-size:23px;}
+.role{font-size:13px;margin-bottom:5px;}
+.contact-line{margin-bottom:12px;}
+section h2{font-size:11px;margin-bottom:7px;padding-bottom:3px;}
+.proj, .xp, .edu{margin-bottom:8px;}
+.proj p, .xp li, .summary, .tags{font-size:11.5px;}
+.proj h3, .xp h3, .edu h3{font-size:12.5px;}
+.photo{width:72px;height:72px;}`;
+  }
+  return '';
+}
+
+function buildResumeHTML(){
+  const s = state;
+  const accent = s.theme === 'classic' ? '#111111' : s.accent;
+  const isA4 = s.paper === 'a4';
+  const pageName = isA4 ? 'A4' : 'Letter';
+  const pageW = isA4 ? '210mm' : '8.5in';
+  const pageH = isA4 ? '297mm' : '11in';
+  const displayName = s.name || 'Your Name';
+  const displayTitle = s.title || 'Your Target Title';
+  const skillTags = (s.skills||'').split(',').map(x=>x.trim()).filter(Boolean);
+  const validProjects = s.projects.filter(p=>p.title && p.title.trim() && p.show !== false);
+  const validExperience = s.experience.filter(x=>x.role && x.role.trim());
+  const validEducation = s.education.filter(q=>q.degree && q.degree.trim());
+  const validLinks = s.links.map(l=>({label:l.label, url:safeUrl(l.url)})).filter(l=>l.url);
+
+  const contactBits = [];
+  if(s.location) contactBits.push(escHtml(s.location));
+  if(s.email) contactBits.push(`<a href="mailto:${escAttr(s.email)}">${escHtml(s.email)}</a>`);
+  if(s.phone) contactBits.push(escHtml(s.phone));
+  validLinks.forEach(l=>contactBits.push(`<a href="${escAttr(l.url)}" target="_blank" rel="noopener">${escHtml(l.label||'Link')}</a>`));
+  const contactLine = contactBits.join(' &nbsp;·&nbsp; ');
+
+  const projectsHtml = validProjects.map(p=>{
+    const techLine = p.tech ? `<div class="proj-tech">${escHtml(p.tech)}</div>` : '';
+    const plink = safeUrl(p.link);
+    const linkHtml = plink ? `<a class="proj-link" href="${escAttr(plink)}" target="_blank" rel="noopener noreferrer">${escHtml(plink.replace(/^https?:\/\//,''))}</a>` : '';
+    return `<div class="proj">
+      <div class="proj-top"><h3>${escHtml(p.title)}</h3>${linkHtml}</div>
+      <p>${escHtml(p.description)}</p>
+      ${techLine}
+    </div>`;
+  }).join('');
+
+  const experienceHtml = validExperience.map(x=>{
+    const bullets = (x.bullets||'').split('\n').map(b=>b.trim()).filter(Boolean).map(b=>`<li>${escHtml(b)}</li>`).join('');
+    return `<div class="xp">
+      <div class="xp-top"><h3>${escHtml(x.role)}${x.company?` — ${escHtml(x.company)}`:''}</h3><span class="xp-dates">${escHtml(x.start)}${x.start||x.end?' – ':''}${escHtml(x.end)}</span></div>
+      ${bullets ? `<ul>${bullets}</ul>` : ''}
+    </div>`;
+  }).join('');
+
+  const educationHtml = validEducation.map(q=>`<div class="edu">
+    <div class="edu-top"><h3>${escHtml(q.degree)}</h3><span class="edu-year">${escHtml(q.year)}</span></div>
+    ${q.institution ? `<div class="edu-org">${escHtml(q.institution)}</div>` : ''}
+  </div>`).join('');
+
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${escHtml(displayName)} — Resume</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{ --ink:#1a1c19; --muted:#5c6058; --line:#d8d8d2; --accent:${accent}; }
+*{box-sizing:border-box;}
+@page{ size:${pageName}; margin:0.6in; }
+body{margin:0;background:#e9e9e4;color:var(--ink);font-family:'Inter',-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;line-height:1.5;font-size:13px;}
+.page{max-width:${pageW};min-height:${pageH};margin:0 auto;background:#fff;padding:0.65in 0.7in;}
+.no-print{position:sticky;top:0;text-align:right;padding:10px 14px;background:#e9e9e4;}
+.no-print button{background:var(--accent);color:#fff;border:none;padding:8px 14px;border-radius:6px;font-size:12.5px;cursor:pointer;font-family:'Inter',sans-serif;}
+h1{font-size:26px;font-weight:700;margin:0 0 4px;letter-spacing:-0.2px;}
+.role{font-size:14.5px;color:var(--accent);font-weight:600;margin-bottom:8px;}
+.contact-line{font-size:12px;color:var(--muted);margin-bottom:18px;}
+.contact-line a{color:var(--accent);text-decoration:none;}
+section{margin-bottom:20px;}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;}
+.head-text{flex:1;min-width:0;}
+.photo{width:88px;height:88px;border-radius:10px;object-fit:cover;flex-shrink:0;}
+section h2{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:var(--accent);border-bottom:1.5px solid var(--line);padding-bottom:4px;margin:0 0 10px;}
+.summary{font-size:13px;color:#2c2f29;}
+.tags{font-size:12.5px;color:#2c2f29;line-height:1.7;}
+.proj, .xp, .edu{margin-bottom:12px;}
+.proj:last-child, .xp:last-child, .edu:last-child{margin-bottom:0;}
+.proj-top, .xp-top, .edu-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;}
+.proj h3, .xp h3, .edu h3{font-size:13.5px;font-weight:700;margin:0;}
+.proj p{margin:3px 0 2px;font-size:12.5px;color:#2c2f29;}
+.proj-tech{font-size:11.5px;color:var(--muted);font-style:italic;}
+.proj-link{font-size:11.5px;color:var(--accent);text-decoration:none;white-space:nowrap;}
+.xp-dates, .edu-year{font-size:11.5px;color:var(--muted);white-space:nowrap;}
+.xp ul{margin:5px 0 0;padding-left:16px;}
+.xp li{font-size:12.5px;color:#2c2f29;margin-bottom:2px;}
+.edu-org{font-size:12.5px;color:var(--muted);}
+${themeCssFor(s.theme, s.bannerFill !== false)}
+@media print{
+  body{background:#fff;}
+  .page{box-shadow:none;margin:0;padding:0;max-width:none;min-height:0;}
+  .no-print{display:none;}
+}
+</style></head>
+<body>
+<div class="no-print"><button onclick="window.print()">Print / Save as PDF</button></div>
+<div class="page">
+  <div class="head">
+    <div class="head-text">
+      <h1>${escHtml(displayName)}</h1>
+      <div class="role">${escHtml(displayTitle)}</div>
+      ${contactLine ? `<div class="contact-line">${contactLine}</div>` : ''}
+    </div>
+    ${(s.photoOn && safeImg(s.photo)) ? `<img class="photo" src="${escAttr(safeImg(s.photo))}" alt="">` : ''}
+  </div>
+
+  ${s.summary ? `<section><h2>Summary</h2><p class="summary">${escHtml(s.summary)}</p></section>` : ''}
+  ${skillTags.length ? `<section><h2>Skills</h2><div class="tags">${skillTags.map(escHtml).join(' &nbsp;·&nbsp; ')}</div></section>` : ''}
+  ${validExperience.length ? `<section><h2>Experience</h2>${experienceHtml}</section>` : ''}
+  ${validProjects.length ? `<section><h2>Projects</h2>${projectsHtml}</section>` : ''}
+  ${validEducation.length ? `<section><h2>Education</h2>${educationHtml}</section>` : ''}
+</div>
+</body></html>`;
+}
+
+let scheduled = false;
+function schedule(){
+  if(scheduled) return;
+  scheduled = true;
+  requestAnimationFrame(()=>{
+    scheduled = false;
+    document.getElementById('preview').srcdoc = buildResumeHTML();
+    saveLocal();
+    renderChecks();
+  });
+}
+
+// ---------- AUTOSAVE / EXPORT / IMPORT ----------
+const STORE_KEY = 'github-resume-builder-v1';
+const SAVE_KEYS = ['theme','paper','accent','bannerFill','name','title','location','email','phone','summary','skills','githubData','photo','photoOn','ghAvatar','projects','experience','education','links'];
+function snapshot(){
+  const o = {};
+  SAVE_KEYS.forEach(k=>{ o[k] = state[k]; });
+  o.ghUser = document.getElementById('gh-username').value;
+  return o;
+}
+function saveLocal(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(snapshot())); }catch(e){}
+}
+function applySnapshot(o){
+  SAVE_KEYS.forEach(k=>{ if(k in o) state[k] = o[k]; });
+  ['projects','experience','education','links'].forEach(k=>{ if(!Array.isArray(state[k])) state[k] = []; });
+  if(!['modern','classic','compact','banner'].includes(state.theme)) state.theme = 'modern';
+  state.bannerFill = state.bannerFill !== false;
+  if(!['letter','a4'].includes(state.paper)) state.paper = 'letter';
+  if(typeof o.ghUser === 'string') document.getElementById('gh-username').value = o.ghUser;
+}
+function showGhProfile(){
+  const box = document.getElementById('gh-profile');
+  const gh = state.githubData;
+  if(!gh || !gh.profile){ box.style.display = 'none'; return; }
+  const p = gh.profile;
+  box.style.display = 'flex';
+  box.innerHTML = `<img src="${escAttr(p.avatar_url||'')}" alt=""><div class="gh-meta"><b>${escHtml(p.name||p.login||'')}</b><br>${gh.totalRepos} public repos${p.followers != null ? ' · ' + p.followers + ' followers' : ''}</div>`;
+}
+document.querySelectorAll('.js-save').forEach(b=>b.onclick = ()=>{
+  const blob = new Blob([JSON.stringify(snapshot(), null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'resume-data.json';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+});
+document.querySelectorAll('.js-load').forEach(b=>b.onclick = ()=>document.getElementById('loadDataFile').click());
+document.getElementById('loadDataFile').onchange = async e=>{
+  const f = e.target.files[0]; e.target.value = '';
+  if(!f) return;
+  try{
+    const o = JSON.parse(await f.text());
+    if(!o || typeof o !== 'object' || Array.isArray(o)) throw new Error('bad');
+    applySnapshot(o); syncFormFromState();
+  }catch(err){ alert("That doesn't look like a saved resume data file."); }
+};
+document.querySelectorAll('.js-reset').forEach(b=>b.onclick = ()=>{
+  if(!confirm('Clear everything and start over? This also removes the autosaved copy in this browser.')) return;
+  try{ localStorage.removeItem(STORE_KEY); }catch(e){}
+  location.reload();
+});
+
+// ---------- RESUME CHECKS ----------
+let pageNote = '';
+function runChecks(){
+  const s = state, issues = [];
+  if(!(s.name||'').trim()) issues.push('Add your name.');
+  if(!(s.email||'').trim() && !(s.phone||'').trim()) issues.push('Add an email or phone number so recruiters can reach you.');
+  if(!(s.summary||'').trim()) issues.push('Add a short summary.');
+  else if(((s.summary).match(/[.!?](\s|$)/g)||[]).length > 4) issues.push('Summary is longer than 4 sentences. Shorter reads better.');
+  if(!(s.skills||'').trim()) issues.push('Add your skills.');
+  const shown = s.projects.filter(p=>p.title && p.title.trim() && p.show !== false);
+  if(shown.length > 5) issues.push('You are showing ' + shown.length + ' projects. 3 to 5 is usually best.');
+  shown.forEach(p=>{ if(!(p.description||'').trim()) issues.push('Project "' + p.title + '" has no description.'); });
+  const xp = s.experience.filter(x=>x.role && x.role.trim());
+  if(!xp.length && !shown.length) issues.push('Add at least one project or work experience.');
+  xp.forEach(x=>{
+    if(!(x.start||'').trim() && !(x.end||'').trim()) issues.push('Role "' + x.role + '" has no dates.');
+    if(!(x.bullets||'').trim()) issues.push('Role "' + x.role + '" has no highlights.');
+  });
+  if(!s.education.some(q=>q.degree && q.degree.trim())) issues.push('Add your education.');
+  s.links.forEach(l=>{ if((l.url||'').trim() && !safeUrl(l.url)) issues.push('The link "' + (l.label||l.url) + '" is not a valid web address, so it is left out.'); });
+  s.projects.forEach(p=>{ if(p.show !== false && (p.link||'').trim() && !safeUrl(p.link)) issues.push('The link for "' + (p.title||'a project') + '" is not a valid web address, so it is left out.'); });
+  if(pageNote) issues.push(pageNote);
+  return issues;
+}
+function renderChecks(){
+  updateSectionSummaries();
+  const box = document.getElementById('checks');
+  const issues = runChecks();
+  box.innerHTML = issues.length
+    ? '<b>Resume checks · ' + issues.length + '</b><ul>' + issues.map(i=>'<li>' + escHtml(i) + '</li>').join('') + '</ul>'
+    : '<b>Resume checks</b> · ✓ No issues found';
+}
+document.getElementById('preview').onload = ()=>{
+  pageNote = '';
+  try{
+    const page = document.getElementById('preview').contentDocument.querySelector('.page');
+    const top = page.firstElementChild.getBoundingClientRect().top;
+    const bottom = page.lastElementChild.getBoundingClientRect().bottom;
+    const printable = (state.paper === 'a4' ? 297/25.4 : 11) * 96 - 0.6*2*96;
+    const pages = Math.ceil((bottom - top) / printable);
+    if(pages > 1) pageNote = 'Resume runs about ' + pages + ' pages when printed. Hide some projects or try the Compact theme to fit one page.';
+  }catch(e){}
+  renderChecks();
+  fitPreview();
+};
+
+document.getElementById('printBtn').onclick = ()=>{
+  const frame = document.getElementById('preview');
+  try{ frame.contentWindow.focus(); frame.contentWindow.print(); }
+  catch(e){ alert("Couldn't open print dialog — try the Print button inside the preview instead."); }
+};
+
+document.getElementById('downloadBtn').onclick = ()=>{
+  const html = buildResumeHTML();
+  const blob = new Blob([html], {type:'text/html'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const fname = (state.name || 'my').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'') || 'my';
+  a.href = url; a.download = fname + '-resume.html';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+};
+
+document.getElementById('d-band').onchange = e=>{ state.bannerFill = e.target.checked; schedule(); };
+function updateThemeThumbs(){
+  document.getElementById('d-band-row').style.display = state.theme === 'banner' ? 'flex' : 'none';
+  document.querySelectorAll('#thumbs .thumb').forEach(b=>b.classList.toggle('on', b.dataset.theme === state.theme));
+}
+document.querySelectorAll('#thumbs .thumb').forEach(b=>{
+  b.onclick = ()=>{ state.theme = b.dataset.theme; document.getElementById('d-theme').value = state.theme; renderSwatches(); schedule(); };
+});
+
+function updateSectionSummaries(){
+  const s = state;
+  const set = (k, v)=>{ const e = document.querySelector('[data-sum="' + k + '"]'); if(e) e.textContent = v; };
+  const count = (n, one, many)=> n + ' ' + (n === 1 ? one : many);
+  set('basics', [s.name, s.title].filter(x=>x && x.trim()).join(' · ') || 'Not filled in');
+  set('design', ({modern:'Modern', classic:'Classic', compact:'Compact', banner:'Banner'}[s.theme] || 'Modern') + ' · ' + (s.paper === 'a4' ? 'A4' : 'Letter'));
+  set('photo', (s.photoOn && s.photo) ? 'On' : 'Off');
+  const words = (s.summary || '').trim().split(/\s+/).filter(Boolean).length;
+  set('summary', words ? count(words, 'word', 'words') : 'Empty');
+  const sk = (s.skills || '').split(',').map(x=>x.trim()).filter(Boolean).length;
+  set('skills', sk ? count(sk, 'skill', 'skills') : 'None yet');
+  const pAll = s.projects.filter(p=>p.title && p.title.trim());
+  const pShown = pAll.filter(p=>p.show !== false);
+  set('projects', pAll.length ? pShown.length + ' of ' + pAll.length + ' shown' : 'None yet');
+  const xp = s.experience.filter(x=>x.role && x.role.trim()).length;
+  set('experience', xp ? count(xp, 'role', 'roles') : 'None yet');
+  const ed = s.education.filter(q=>q.degree && q.degree.trim()).length;
+  set('education', ed ? count(ed, 'entry', 'entries') : 'None yet');
+  const lk = s.links.filter(l=>(l.url || '').trim()).length;
+  set('links', lk ? count(lk, 'link', 'links') : 'None yet');
+}
+
+function setView(v){
+  document.body.classList.toggle('view-landing', v === 'landing');
+  document.body.classList.toggle('view-editor', v !== 'landing');
+  if(v === 'landing'){
+    const has = !!(state.name || '').trim() || state.projects.length > 0 || !!state.githubData;
+    document.getElementById('land-skip').textContent = has ? 'go back to your resume' : 'start from scratch';
+    document.getElementById('gh-status').textContent = '';
+    window.scrollTo(0, 0);
+  }else{
+    applyPaperToPreview(); fitPreview();
+  }
+}
+document.getElementById('gh-username').addEventListener('keydown', e=>{ if(e.key === 'Enter') document.getElementById('gh-analyze').click(); });
+document.getElementById('land-example').onclick = ()=>{ document.getElementById('gh-username').value = 'octocat'; document.getElementById('gh-analyze').click(); };
+document.getElementById('land-skip').onclick = ()=>setView('editor');
+document.getElementById('reimportBtn').onclick = ()=>setView('landing');
+
+(function init(){
+  let saved = null;
+  try{ saved = JSON.parse(localStorage.getItem(STORE_KEY)); }catch(e){}
+  const hasSaved = !!(saved && typeof saved === 'object' && !Array.isArray(saved));
+  if(hasSaved) applySnapshot(saved);
+  syncFormFromState();
+  renderChecks();
+  const hasData = hasSaved && (!!(state.name || '').trim() || !!state.githubData || state.projects.length > 0);
+  setView(hasData ? 'editor' : 'landing');
+})();
+</script>
+</body>
+</html>

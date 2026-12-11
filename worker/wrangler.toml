@@ -1,0 +1,7 @@
+name = "commitcv-github-proxy"
+main = "github-proxy.js"
+compatibility_date = "2024-11-01"
+
+[vars]
+# Set this to your site's origin once it is live, e.g. "https://yourname.github.io"
+ALLOWED_ORIGIN = "*"
