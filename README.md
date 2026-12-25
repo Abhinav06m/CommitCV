@@ -2,8 +2,7 @@
 
 Turn a GitHub profile into a clean, one-page, ATS-friendly resume. Enter a username and CommitCV drafts the resume from your public projects, which you can then edit and save as a PDF.
 
-**Live demo:** https://&lt;your-username&gt;.github.io/&lt;repo-name&gt;/
-
+**Live demo:** https://abhinav06m.github.io/CommitCV/
 > Not affiliated with or endorsed by GitHub.
 
 ## Highlights
